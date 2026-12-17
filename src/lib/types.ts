@@ -6,4 +6,7 @@ export interface Project {
   homepage: string | null;
   updatedAt: string; // ISO8601
   topics: string[];
+  /** A project whose code is private: shown from a written overview in content/projects, not from GitHub. */
+  private?: boolean;
+  status?: string;
 }
