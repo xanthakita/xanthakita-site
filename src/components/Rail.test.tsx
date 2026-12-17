@@ -51,4 +51,21 @@ describe('Rail', () => {
     render(rail());
     expect(screen.getByText('toque')).toBeInTheDocument();
   });
+
+  it('lists live sites as outside links under Sites, collapsed until opened', () => {
+    const sites = [{ name: 'Local Gems', url: 'https://localgems.intheupstate.net', blurb: 'The best places near you, one gem at a time.' }];
+    render(<Rail name="Jonathan Wagner" postGroups={postGroups} postCount={2} projects={projects} sites={sites} />);
+    const group = screen.getByRole('button', { name: /Sites/ });
+    expect(group).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(group);
+    const link = screen.getByRole('link', { name: /Local Gems/ });
+    expect(link).toHaveAttribute('href', 'https://localgems.intheupstate.net');
+    expect(link).toHaveAttribute('target', '_blank');
+    expect(screen.getByText('The best places near you, one gem at a time.')).toBeInTheDocument();
+  });
+
+  it('shows no Sites group when there are none', () => {
+    render(rail());
+    expect(screen.queryByRole('button', { name: /Sites/ })).toBeNull();
+  });
 });
