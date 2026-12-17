@@ -7,4 +7,8 @@ describe('siteConfig', () => {
     expect(siteConfig.showcaseTopic).toBe('showcase');
     expect(siteConfig.title.length).toBeGreaterThan(0);
   });
+
+  it('lists Local Gems among the live sites', () => {
+    expect(siteConfig.sites).toContainEqual(expect.objectContaining({ name: 'Local Gems', url: 'https://localgems.intheupstate.net' }));
+  });
 });

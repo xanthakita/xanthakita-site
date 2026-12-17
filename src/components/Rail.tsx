@@ -12,13 +12,14 @@ interface RailProps {
   postGroups: PostYearGroup[];
   postCount: number;
   projects: Project[];
+  sites?: readonly { name: string; url: string; blurb: string }[];
 }
 
 function slugFrom(pathname: string, prefix: string): string | null {
   return pathname.startsWith(prefix) ? decodeURIComponent(pathname.slice(prefix.length)) : null;
 }
 
-export function Rail({ name, postGroups, postCount, projects }: RailProps) {
+export function Rail({ name, postGroups, postCount, projects, sites = [] }: RailProps) {
   const pathname = usePathname();
   const activePost = slugFrom(pathname, '/posts/');
   const activeProject = slugFrom(pathname, '/projects/');
@@ -28,6 +29,7 @@ export function Rail({ name, postGroups, postCount, projects }: RailProps) {
 
   const [writingsOpen, setWritingsOpen] = useState(activePost !== null);
   const [projectsOpen, setProjectsOpen] = useState(activeProject !== null);
+  const [sitesOpen, setSitesOpen] = useState(false);
   const [openYears, setOpenYears] = useState<Set<string>>(() => {
     const y = yearOf(activePost);
     return y ? new Set([y]) : new Set();
@@ -137,6 +139,29 @@ export function Rail({ name, postGroups, postCount, projects }: RailProps) {
             </ul>
           )}
         </div>
+
+        {sites.length > 0 && (
+          <div className="mt-6">
+            {groupButton('Sites', sites.length, sitesOpen, () => setSitesOpen(o => !o))}
+            {sitesOpen && (
+              <ul className="mt-2 space-y-2">
+                {sites.map(site => (
+                  <li key={site.url}>
+                    <a
+                      href={site.url}
+                      target="_blank"
+                      rel="noopener"
+                      className="block text-sm text-neutral-400 hover:text-blue-300"
+                    >
+                      {site.name} <span aria-hidden>↗</span>
+                    </a>
+                    <p className="text-xs text-neutral-500">{site.blurb}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        )}
       </div>
     </nav>
   );
