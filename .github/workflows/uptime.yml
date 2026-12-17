@@ -1,0 +1,33 @@
+name: Uptime check
+
+# Every 30 minutes: load the home page and one project page on xanthakita.com.
+# If either fails, the run fails and GitHub emails the repository owner.
+on:
+  schedule:
+    - cron: '7,37 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check pages
+        run: |
+          set -u
+          fail=0
+          check() {
+            url="$1"; want="$2"
+            body=$(curl -sS -L --max-time 20 --retry 2 --retry-delay 10 -w '\n%{http_code} %{time_total}' "$url") || { echo "::error::$url did not answer"; fail=1; return; }
+            status=$(printf '%s' "$body" | tail -n1 | cut -d' ' -f1)
+            secs=$(printf '%s' "$body" | tail -n1 | cut -d' ' -f2)
+            if [ "$status" != "200" ]; then echo "::error::$url returned $status"; fail=1; return; fi
+            if ! printf '%s' "$body" | grep -q "$want"; then echo "::error::$url is missing \"$want\""; fail=1; return; fi
+            echo "ok  $url  ${status} in ${secs}s"
+          }
+          check https://xanthakita.com/ 'Jonathan Wagner'
+          check https://xanthakita.com/projects/k9-kennel-help 'K9 Kennel Help'
+          exit $fail
