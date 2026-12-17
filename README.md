@@ -65,3 +65,9 @@ Set `RESEND_API_KEY`, `CONTACT_TO` and `CONTACT_FROM` in `.env.local` to send re
 ## Featuring a project
 
 Tag any of your public repositories with the `showcase` topic on GitHub. Within the hour (ISR revalidation), it appears under Projects, with its README rendered on its own page.
+
+## Monitoring and logs
+
+- **Uptime:** `.github/workflows/uptime.yml` loads the home page and a project page every 30 minutes. A failed run means the site is down or broken, and GitHub emails the repo owner. Past runs are under the repo's Actions tab. GitHub pauses scheduled workflows in a public repo after 60 days with no commits; re-enable it there if that happens.
+- **Visitors:** Vercel Web Analytics (Vercel dashboard, project `xanthakita`, Analytics): page views, top pages, referrers, countries, devices. It uses no cookies and keeps no IP addresses.
+- **Errors and requests:** Vercel dashboard, project `xanthakita`, Logs (and Observability). The contact form writes a line there when a send fails. Vercel keeps these for a few days on this plan; nothing copies them anywhere longer.
