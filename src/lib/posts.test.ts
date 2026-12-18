@@ -70,3 +70,40 @@ describe('groupPostsByYear', () => {
     expect(groupPostsByYear([])).toEqual([]);
   });
 });
+
+describe('cover image frontmatter', () => {
+  let cdir: string;
+  beforeAll(() => {
+    cdir = fs.mkdtempSync(path.join(os.tmpdir(), 'posts-cover-'));
+    fs.writeFileSync(path.join(cdir, 'with-cover.md'),
+      '---\ntitle: "C"\ndate: "2026-12-17"\ncover: "/posts/c/cover.webp"\ncoverShare: "/posts/c/cover.jpg"\ncoverAlt: "A scale"\n---\n\nBody.\n');
+    fs.writeFileSync(path.join(cdir, 'bad-cover.md'),
+      '---\ntitle: "B"\ndate: "2026-12-16"\ncover: "https://evil.example/x.png"\n---\n\nBody.\n');
+  });
+  afterAll(() => fs.rmSync(cdir, { recursive: true, force: true }));
+  it('reads cover, share image and alt text', () => {
+    const p = getPostBySlug('with-cover', cdir)!.meta;
+    expect(p.cover).toBe('/posts/c/cover.webp');
+    expect(p.coverShare).toBe('/posts/c/cover.jpg');
+    expect(p.coverAlt).toBe('A scale');
+  });
+  it('ignores a cover that is not a site path', () => {
+    expect(getPostBySlug('bad-cover', cdir)!.meta.cover).toBeUndefined();
+  });
+  it('posts without a cover have none', () => {
+    expect(getPostBySlug('older', dir)!.meta.cover).toBeUndefined();
+  });
+});
+
+describe('the Safety Tax post', () => {
+  it('has its cover files, no em dashes, and the research link', () => {
+    const post = getPostBySlug('the-safety-tax')!;
+    expect(post.meta.cover).toBe('/posts/the-safety-tax/cover.webp');
+    for (const f of ['cover.webp', 'cover.jpg']) {
+      expect(fs.existsSync(path.join(process.cwd(), 'public', 'posts', 'the-safety-tax', f))).toBe(true);
+    }
+    expect(post.body).not.toContain('—');
+    expect(post.body).not.toMatch(/^# /m);
+    expect(post.body).toContain('[Frontier AI Safety Research](https://muse.ai/');
+  });
+});

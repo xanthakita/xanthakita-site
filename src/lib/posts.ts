@@ -9,6 +9,9 @@ export interface Post {
   sourceBlog: string;
   sourceUrl: string;
   excerpt: string;
+  cover?: string;
+  coverShare?: string;
+  coverAlt?: string;
 }
 
 const POSTS_DIR = path.join(process.cwd(), 'content', 'posts');
@@ -21,6 +24,9 @@ function toMeta(slug: string, data: Record<string, unknown>): Post {
     sourceBlog: typeof data.sourceBlog === 'string' ? data.sourceBlog : '',
     sourceUrl: typeof data.sourceUrl === 'string' ? data.sourceUrl : '',
     excerpt: typeof data.excerpt === 'string' ? data.excerpt : '',
+    ...(typeof data.cover === 'string' && data.cover.startsWith('/') ? { cover: data.cover } : {}),
+    ...(typeof data.coverShare === 'string' && data.coverShare.startsWith('/') ? { coverShare: data.coverShare } : {}),
+    ...(typeof data.coverAlt === 'string' ? { coverAlt: data.coverAlt } : {}),
   };
 }
 
